@@ -1,0 +1,7 @@
+# scripts/smoke.py --base-url https://synqai-fde.vercel.app   (2026-12-15T14:16:05Z)
+[PASS] healthz                                    200
+[PASS] readyz (SELECT 1 + schema version on DB)   200 db=synqai schema=0001
+[PASS] no token -> 401                            401
+[PASS] reader token on /events -> 403             403
+[PASS] answer reads from DB                       200 status=insufficient_evidence citations=0
+SMOKE PASS

@@ -1,5 +1,17 @@
 # Synq AI FDE Take-Home: Build Plan
 
+## Status (15 Dec 2026)
+
+| Part | State |
+|---|---|
+| 1-7 Setup, schema, auth, /events, /answers, tests (95 passing), scripts | Done |
+| 8 Neon: project `synqai-pilot`, rehearsal on branch `migration-rehearsal`, main migrated | Done |
+| 9 Vercel: https://synqai-fde.vercel.app, smoke PASS, fixture replay PASS | Done |
+| 10 README + OPERATIONS.md | Done |
+| 11 Review, video, share repo, submit form | **Yours** (see checklist at the end) |
+
+Not verified here: `docker compose up --build` (the Docker daemon wasn't running on this machine).
+
 ---
 
 ## 0. Context

@@ -1,0 +1,59 @@
+# scripts/replay.py --base-url https://synqai-fde.vercel.app --check   (fresh Neon main branch, 2026-12-15T14:16:07Z)
+line  feed        event_id  document  rev  http  status
+   1  alder_feed  evt-001   terms-01    1  200   applied  ok
+   2  birch_feed  evt-001   terms-01    1  200   applied  ok
+   3  alder_feed  evt-002   terms-01    3  200   applied  ok
+   4  alder_feed  evt-003   terms-01    2  200   stale  ok
+   5  alder_feed  evt-002   terms-01    3  200   retry  ok
+   6  alder_feed  evt-004   terms-01    2  200   duplicate_revision  ok
+   7  alder_feed  evt-005   terms-02    1  200   applied  ok
+   8  alder_feed  evt-006   terms-03    4  200   applied  ok
+   9  alder_feed  evt-007   terms-03    3  200   stale  ok
+  10  alder_feed  evt-008   terms-04    1  200   applied  ok
+  11  alder_feed  evt-009   terms-05    2  200   applied  ok
+  12  alder_feed  evt-010   terms-01    2  409   revision_conflict  ok
+
+answers
+  alder_ops      'Kite Bearings'      -> answered               net_days=30 cited=[['terms-02', 1]]  ok
+  alder_finance  'Kite Bearings'      -> conflicting_evidence   net_days=None cited=[['terms-01', 3], ['terms-02', 1]]  ok
+  birch_ops      'Kite Bearings'      -> answered               net_days=90 cited=[['terms-01', 1]]  ok
+  birch_finance  '  kite bearings '   -> answered               net_days=90 cited=[['terms-01', 1]]  ok
+  alder_ops      'Finch Metals'       -> insufficient_evidence  net_days=None cited=[]  ok
+  alder_finance  'Finch Metals'       -> insufficient_evidence  net_days=None cited=[]  ok
+  alder_finance  'Cedar Components'   -> insufficient_evidence  net_days=None cited=[]  ok
+  alder_ops      'Wren Plastics'      -> insufficient_evidence  net_days=None cited=[]  ok
+  alder_finance  'Wren Plastics'      -> answered               net_days=75 cited=[['terms-05', 2]]  ok
+  birch_finance  'Wren Plastics'      -> insufficient_evidence  net_days=None cited=[]  ok
+  alder_ops      'Nobody Ltd'         -> insufficient_evidence  net_days=None cited=[]  ok
+
+PASS: 0 mismatch(es)
+# second run (no --check): everything is a retry except the intentional 409
+line  feed        event_id  document  rev  http  status
+   1  alder_feed  evt-001   terms-01    1  200   retry
+   2  birch_feed  evt-001   terms-01    1  200   retry
+   3  alder_feed  evt-002   terms-01    3  200   retry
+   4  alder_feed  evt-003   terms-01    2  200   retry
+   5  alder_feed  evt-002   terms-01    3  200   retry
+   6  alder_feed  evt-004   terms-01    2  200   retry
+   7  alder_feed  evt-005   terms-02    1  200   retry
+   8  alder_feed  evt-006   terms-03    4  200   retry
+   9  alder_feed  evt-007   terms-03    3  200   retry
+  10  alder_feed  evt-008   terms-04    1  200   retry
+  11  alder_feed  evt-009   terms-05    2  200   retry
+  12  alder_feed  evt-010   terms-01    2  409   revision_conflict
+
+# Final state read directly from Neon (project synqai-pilot, branch main, db synqai) after the replay
+# SELECT company, document_id, current_revision, is_withdrawn, visibility, last_event_id FROM documents ORDER BY 1,2;
+company | document_id | current_revision | is_withdrawn | visibility | last_event_id
+alder   | terms-01    | 3                | false        | finance    | evt-002
+alder   | terms-02    | 1                | false        | operations | evt-005
+alder   | terms-03    | 4                | true         | (null)     | evt-006      <- withdrawal marker; evt-007 (rev 3) stayed stale
+alder   | terms-04    | 1                | false        | operations | evt-008
+alder   | terms-05    | 2                | false        | finance    | evt-009
+birch   | terms-01    | 1                | false        | operations | evt-001      <- same ids as Alder, independent
+
+# SELECT company, result_status, count(*) FROM events GROUP BY 1,2;   (the 409 is not recorded; retries are not re-recorded)
+alder | applied            | 6
+alder | duplicate_revision | 1
+alder | stale              | 2
+birch | applied            | 1
