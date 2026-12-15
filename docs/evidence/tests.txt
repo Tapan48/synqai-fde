@@ -1,0 +1,16 @@
+# pytest -v (local Postgres 18.4 (Homebrew), 2026-12-15T13:57Z)
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/deepakgarasangi/taps/webd_main/assignments/synqai
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 95 items
+
+tests/test_answers.py ........................................           [ 42%]
+tests/test_concurrency.py ......                                         [ 48%]
+tests/test_fixture_replay.py ....                                        [ 52%]
+tests/test_ingest.py .....................................               [ 91%]
+tests/test_isolation.py ........                                         [100%]
+
+============================== 95 passed in 3.25s ==============================
