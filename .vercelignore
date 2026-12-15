@@ -1,0 +1,9 @@
+.venv
+.secrets
+.env
+.env.*
+tests
+docs
+fixtures
+scripts
+docker
