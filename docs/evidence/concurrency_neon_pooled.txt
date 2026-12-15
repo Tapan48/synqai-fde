@@ -1,0 +1,37 @@
+# pytest -s -v tests/test_concurrency.py against NEON (branch migration-rehearsal) via the POOLED endpoint (-pooler, PgBouncer transaction mode); app with DB_POOL=null; client in India, DB in us-east-1 (~250ms RTT) so the per-document lock serialises slowly
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/deepakgarasangi/taps/webd_main/assignments/synqai
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collected 6 items
+
+tests/test_concurrency.py INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , Initial schema: events log, revision registry, current document state.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Initial schema: events log, revision registry, current document state.
+
+[shuffled revisions] statuses={(200, 'stale'): 18, (200, 'applied'): 2}
+  final={'current_revision': 20, 'is_withdrawn': False, 'supplier': 'Kite Bearings', 'visibility': 'operations', 'excerpt': 'Payment terms: net 20 days.'}
+.
+[identical retries] statuses={(200, 'retry'): 19, (200, 'applied'): 1}
+  final={'current_revision': 1, 'is_withdrawn': False, 'supplier': 'Kite Bearings', 'visibility': 'operations', 'excerpt': 'Schedule.\nPayment terms: net 30 days.'}
+.
+[duplicate revisions] statuses={(200, 'duplicate_revision'): 19, (200, 'applied'): 1}
+  final={'current_revision': 1, 'is_withdrawn': False, 'supplier': 'Kite Bearings', 'visibility': 'operations', 'excerpt': 'Schedule.\nPayment terms: net 30 days.'}
+.
+[conflicting revisions] statuses={(409, 'revision_conflict'): 19, (200, 'applied'): 1}
+  final={'current_revision': 1, 'is_withdrawn': False, 'supplier': 'Kite Bearings', 'visibility': 'operations', 'excerpt': 'Payment terms: net 20 days.'}
+.
+[same event_id, different documents] statuses={(409, 'event_id_reused'): 19, (200, 'applied'): 1}
+  final=None
+.
+[withdrawal vs older upserts] statuses={(200, 'stale'): 17, (200, 'applied'): 3}
+  final={'current_revision': 20, 'is_withdrawn': True, 'supplier': None, 'visibility': None, 'excerpt': None}
+.
+
+======================== 6 passed in 141.94s (0:02:21) =========================

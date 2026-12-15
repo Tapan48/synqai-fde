@@ -25,6 +25,8 @@ from sqlalchemy import text
 from conftest import HASHED, ROOT, TOKENS, doc_state, upsert, withdraw
 
 WORKERS = 20
+# Generous: against a remote database each request waits behind the per-document lock.
+TIMEOUT = float(os.environ.get("CONCURRENCY_TIMEOUT", "180"))
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +60,7 @@ def fire(base: str, feed: str, events: list[dict]) -> list[tuple[int, str]]:
     headers = {"Authorization": f"Bearer {TOKENS[feed]}"}
 
     def one(event):
-        with httpx.Client(base_url=base, timeout=30) as c:
+        with httpx.Client(base_url=base, timeout=TIMEOUT) as c:
             barrier.wait()
             r = c.post("/events", json=event, headers=headers)
             body = r.json()

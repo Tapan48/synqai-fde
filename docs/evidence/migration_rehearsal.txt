@@ -1,0 +1,23 @@
+== target: ep-restless-dust-am9b5oum.c-5.us-east-1.aws.neon.tech  (2026-12-15T13:59:08Z)
+== server: PostgreSQL 17.12
+== 1. current revision before
+== 2. upgrade head
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Initial schema: events log, revision registry, current document state.
+== 3. tables:
+alembic_version
+document_revisions
+documents
+events
+== 4. write a probe row through the constraints
+probe|1
+INSERT 0 1
+== 5. constraint check (expect rejection of visibility='public')
+   ERROR:  new row for relation "documents" violates check constraint "documents_visibility_check"
+   DETAIL:  Failing row contains (rehearsal, bad, 1, f, x, x, public, x, x, 2026-12-15 13:59:27.643714+00).
+== 6. downgrade base (rollback path)
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , Initial schema: events log, revision registry, current document state.
+   tables after downgrade: 0
+== 7. upgrade head again
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Initial schema: events log, revision registry, current document state.
+== 8. final revision: 0001 (head)
+== REHEARSAL OK
