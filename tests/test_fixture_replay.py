@@ -53,6 +53,11 @@ def test_app_expects_the_latest_migration():
     assert ScriptDirectory.from_config(cfg).get_current_head() == EXPECTED_SCHEMA_VERSION
 
 
+def test_index_lists_endpoints_without_auth(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "POST /answers" in r.json()["endpoints"]
+
+
 def test_readyz_reports_ready(client):
     r = client.get("/readyz")
     assert r.status_code == 200 and r.json()["status"] == "ready"

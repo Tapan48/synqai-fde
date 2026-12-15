@@ -66,6 +66,21 @@ async def _read_body(request: Request) -> bytes | JSONResponse:
 # ---------- endpoints ----------------------------------------------------------
 
 
+@app.get("/")
+def index():
+    """Landing response so opening the base URL in a browser explains the service."""
+    return {
+        "service": "Synq AI payment-terms pilot",
+        "endpoints": {
+            "GET /healthz": "process is up",
+            "GET /readyz": "database reachable and migrated",
+            "POST /events": "feed credential; one document event per request",
+            "POST /answers": 'reader credential; {"supplier": "...", "question": "What are the payment terms?"}',
+        },
+        "auth": "Authorization: Bearer <token> (demo tokens are shared privately)",
+    }
+
+
 @app.get("/healthz")
 def healthz():
     """Process is up. Does not touch the database."""
