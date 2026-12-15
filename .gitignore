@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+.secrets/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# tooling
+.vercel/
+.DS_Store
