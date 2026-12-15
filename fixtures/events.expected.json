@@ -1,0 +1,30 @@
+{
+  "_comment": "Expected result of replaying fixtures/events.jsonl, in order, on a FRESH database.",
+  "events": [
+    {"line": 1,  "http": 200, "status": "applied"},
+    {"line": 2,  "http": 200, "status": "applied"},
+    {"line": 3,  "http": 200, "status": "applied"},
+    {"line": 4,  "http": 200, "status": "stale"},
+    {"line": 5,  "http": 200, "status": "retry"},
+    {"line": 6,  "http": 200, "status": "duplicate_revision"},
+    {"line": 7,  "http": 200, "status": "applied"},
+    {"line": 8,  "http": 200, "status": "applied"},
+    {"line": 9,  "http": 200, "status": "stale"},
+    {"line": 10, "http": 200, "status": "applied"},
+    {"line": 11, "http": 200, "status": "applied"},
+    {"line": 12, "http": 409, "status": null}
+  ],
+  "answers": [
+    {"reader": "alder_ops",     "supplier": "Kite Bearings",    "status": "answered",              "net_days": 30,   "cited": [["terms-02", 1]]},
+    {"reader": "alder_finance", "supplier": "Kite Bearings",    "status": "conflicting_evidence",  "net_days": null, "cited": [["terms-01", 3], ["terms-02", 1]]},
+    {"reader": "birch_ops",     "supplier": "Kite Bearings",    "status": "answered",              "net_days": 90,   "cited": [["terms-01", 1]]},
+    {"reader": "birch_finance", "supplier": "  kite bearings ", "status": "answered",              "net_days": 90,   "cited": [["terms-01", 1]]},
+    {"reader": "alder_ops",     "supplier": "Finch Metals",     "status": "insufficient_evidence", "net_days": null, "cited": []},
+    {"reader": "alder_finance", "supplier": "Finch Metals",     "status": "insufficient_evidence", "net_days": null, "cited": []},
+    {"reader": "alder_finance", "supplier": "Cedar Components", "status": "insufficient_evidence", "net_days": null, "cited": []},
+    {"reader": "alder_ops",     "supplier": "Wren Plastics",    "status": "insufficient_evidence", "net_days": null, "cited": []},
+    {"reader": "alder_finance", "supplier": "Wren Plastics",    "status": "answered",              "net_days": 75,   "cited": [["terms-05", 2]]},
+    {"reader": "birch_finance", "supplier": "Wren Plastics",    "status": "insufficient_evidence", "net_days": null, "cited": []},
+    {"reader": "alder_ops",     "supplier": "Nobody Ltd",       "status": "insufficient_evidence", "net_days": null, "cited": []}
+  ]
+}
