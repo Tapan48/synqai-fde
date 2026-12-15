@@ -1,0 +1,42 @@
+# Local, disposable environment. The Postgres password here is for this
+# throwaway local container only; real credentials live in .env / Vercel.
+#
+#   python scripts/gen_credentials.py
+#   export AUTH_TOKENS_JSON="$(cat .secrets/auth_tokens.json)"
+#   docker compose up --build            # db -> migrate -> app on :8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: synqai
+    ports:
+      - "5433:5432"   # 5433 on the host so it does not clash with a local Postgres
+    volumes:
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d synqai"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL_DIRECT: postgresql+psycopg://postgres:postgres@db:5432/synqai
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/synqai
+      AUTH_TOKENS_JSON: ${AUTH_TOKENS_JSON:?run scripts/gen_credentials.py and export AUTH_TOKENS_JSON}
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
