@@ -11,3 +11,6 @@ __pycache__/
 # tooling
 .vercel/
 .DS_Store
+# local media (walkthrough video, video scripts)
+*.mp4
+*.pdf
